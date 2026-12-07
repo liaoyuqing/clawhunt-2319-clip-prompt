@@ -14,9 +14,9 @@
 | `samples/transcripts/P01..P05.json` | 5 期虚构脱敏转写稿（含敏感标记与占位符段落） |
 | `samples/outputs/P01..P05.json` | 5 期**真实运行**生成的 `clips[]` 结果 |
 | `tests/` | 70 条单元测试（含 `tests/test_quotes.py` 的金句正反例） |
-| `scripts/validate_run.py` | 验收校验：Schema、字幕长度与原文子串、章节多样性等 7 项 |
-| `scripts/negative_control.py` | 反证：故意破坏每条规则，确认校验器会报错 |
-| `scripts/make_report_assets.py` | 生成 `evidence/clips_evidence.png`（真实 PNG） |
+| `scripts/run_acceptance.py` | 验收校验：Schema、字幕长度与原文子串、章节多样性等 7 项 |
+| `scripts/run_negative_control.py` | 反证：故意破坏每条规则，确认校验器会报错 |
+| `scripts/run_report_assets.py` | 生成 `evidence/clips_evidence.png`（真实 PNG） |
 | `evidence/` | 真跑日志与 PNG 证据 |
 
 ## 运行
@@ -35,7 +35,9 @@ python -m clip_prompt.cli generate --input samples/transcripts/P01.json --out /t
 python -m clip_prompt.cli validate --input samples/transcripts/P01.json --payload samples/outputs/P01.json
 ```
 
-> 未安装为包时，先设置 `PYTHONPATH=src`（Windows：`$env:PYTHONPATH="src"`）。
+> 用 `python -m clip_prompt.cli` 时需要安装过包或设置 `PYTHONPATH=src`（Windows：`$env:PYTHONPATH="src"`）。
+> `scripts/` 下的脚本已各自内置 `sys.path` 兜底（把仓库内 `src/` 插到最前），因此未安装为包时也能直接运行。
+> 脚本统一命名为 `run_*.py`：`validate_*` / `check_*` 这类名字会和解释器解析到别处的同名包相撞，导致静默用上旧代码。
 
 ## 模型接入点
 
@@ -87,24 +89,26 @@ python -m clip_prompt.cli validate --input samples/transcripts/P01.json --payloa
 ## 验收自检
 
 ```bash
-python scripts/validate_inputs.py     # 5 期转写稿符合输入 schema，exit 0
-python scripts/validate_run.py        # 5 期 × 7 项输出检查，全部 pass 时 exit 0
-python scripts/negative_control.py    # 13 个破坏用例全部被捕获时 exit 0
-python -m pytest -q                   # 70 passed（含 tests/test_inputs.py 输入侧自洽、tests/test_quotes.py 金句正反例）
-python scripts/make_report_assets.py  # 生成 evidence/clips_evidence.png
+# 均可在仓库根目录直接运行，不需要 pip install -e .、也不需要设 PYTHONPATH
+python scripts/run_input_check.py        # 5 期转写稿符合输入 schema，exit 0
+python scripts/run_acceptance.py         # 5 期 × 7 项输出检查，全部 pass 时 exit 0
+python scripts/run_negative_control.py   # 13 个破坏用例全部被捕获时 exit 0
+python scripts/run_quotes_check.py       # 金句覆盖 / 敏感不覆盖 / 不给时行为不变，exit 0
+python -m pytest -q                      # 70 passed（含 tests/test_inputs.py 输入侧自洽、tests/test_quotes.py 金句正反例）
+python scripts/run_report_assets.py      # 生成 evidence/clips_evidence.png
 ```
 
 真跑输出见 `evidence/`（含 exit code 与时间戳）。
 
 ## 输入样例与输入 Schema 的互证
 
-`scripts/validate_run.py` 只校验输出。为了不让「输入侧」成为盲区，另加一条检查：5 期转写稿本身也必须是
+`scripts/run_acceptance.py` 只校验输出。为了不让「输入侧」成为盲区，另加一条检查：5 期转写稿本身也必须是
 `schema/clips_input.schema.json` 的合法实例（四个必填键、`scopes` 数组、`utterances[].seq` 为正整数等）。
 同一个脚本还查**诱饵自洽性**：`sensitive_marks` 的每个 seq 必须真有对应 utterance（否则该区间什么也没保护，
 而输出侧检查依然全绿），`forbidden_placeholders` 的每个占位符必须在正文里真的出现过。
 
 ```bash
-python scripts/validate_inputs.py   # 5 期输入全部合法时 exit 0
+python scripts/run_input_check.py   # 5 期输入全部合法时 exit 0
 ```
 
 结果写入 `evidence/input_schema.log`。

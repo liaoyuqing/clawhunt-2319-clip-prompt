@@ -1,7 +1,10 @@
-﻿# ip.clips.v1 acceptance run (rework 1: selected_quotes)
-generated_at: 2026-12-08T00:34:11+08:00
-python: 
-Python 3.11.9
+# ip.clips.v1 acceptance run (rework 1: selected_quotes + self-contained script names)
+generated_at: 2026-12-08T00:48:20+08:00
+python: 3.11.9  |  PYTHONPATH: unset  |  cwd: clean `git archive` copy of HEAD `60e6cf8` (40 files), scripts run as `python -X utf8 scripts/run_*.py`
+why: a script named like `validate_*.py` / `check_*.py` was being resolved by the interpreter to another copy of this
+project's package that sits on the machine-wide sys.path, so the run silently used stale code. The scripts are now
+named `run_*.py` (no `validate_*`/`check_*` collision), each inserts its own `src/` at the front of sys.path, and the
+log below is produced with PYTHONPATH unset from a clean copy.
 
 ## 1. selected_quotes coverage check (rework 1)
 exit_code=0
@@ -39,7 +42,7 @@ exit_code=0
 exit_code=0
 All checks passed!
 
-## 6. validate_run.py (per-period per-check)
+## 6. run_acceptance.py (per-period per-check)
 exit_code=0
 {
   "periods": [
@@ -172,7 +175,7 @@ exit_code=0
   "failed": 0
 }
 
-## 7. negative_control.py (deliberate violations)
+## 7. run_negative_control.py (deliberate violations)
 exit_code=0
 {
   "cases": [

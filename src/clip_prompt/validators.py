@@ -1,7 +1,7 @@
-"""Automatic validators for an ip.clips.v1 payload.
+﻿"""Automatic validators for an ip.clips.v1 payload.
 
 Each check returns a list of violation dicts; an empty list means pass.
-The CLI `scripts/validate_run.py` prints every violation and exits non-zero
+The CLI `scripts/run_acceptance.py` prints every violation and exits non-zero
 when any list is non-empty, so the same code backs both the tests and the
 acceptance evidence logs.
 """
