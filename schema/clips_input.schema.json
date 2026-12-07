@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/liaoyuqing/clawhunt-2319-clip-prompt/schema/clips_input.schema.json",
+  "title": "ip.clips.v1 input (desensitized transcript)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "project",
+    "period_id",
+    "chapters",
+    "sensitive_marks",
+    "forbidden_placeholders"
+  ],
+  "properties": {
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "org_id",
+        "site_id",
+        "scopes"
+      ],
+      "properties": {
+        "org_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "site_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "period_id": {
+      "type": "string",
+      "pattern": "^P[0-9]{2}$"
+    },
+    "target_clip_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3,
+      "default": 3
+    },
+    "sensitive_marks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq_from",
+          "seq_to",
+          "label"
+        ],
+        "properties": {
+          "seq_from": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "seq_to": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "forbidden_placeholders": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "chapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "chapter_id",
+          "title",
+          "utterances"
+        ],
+        "properties": {
+          "chapter_id": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 16
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "utterances": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "seq",
+                "speaker",
+                "text"
+              ],
+              "properties": {
+                "seq": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "speaker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

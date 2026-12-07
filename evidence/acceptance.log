@@ -1,0 +1,306 @@
+﻿# ip.clips.v1 acceptance run
+generated_at: 2026-12-07T09:47:41+08:00
+python: Python 3.11.9
+node: v26.13.1
+
+## 1. batch generation (5 periods)
+{"period_id": "P01", "file": "P01.json", "clips": 3, "checks": {"schema": "pass", "subtitle_length_and_source": "pass", "chapter_diversity": "pass", "sensitive_and_placeholder": "pass", "sentence_boundaries": "pass", "overlap_and_order": "pass", "duration": "pass"}, "status": "pass"}
+{"period_id": "P02", "file": "P02.json", "clips": 3, "checks": {"schema": "pass", "subtitle_length_and_source": "pass", "chapter_diversity": "pass", "sensitive_and_placeholder": "pass", "sentence_boundaries": "pass", "overlap_and_order": "pass", "duration": "pass"}, "status": "pass"}
+{"period_id": "P03", "file": "P03.json", "clips": 3, "checks": {"schema": "pass", "subtitle_length_and_source": "pass", "chapter_diversity": "pass", "sensitive_and_placeholder": "pass", "sentence_boundaries": "pass", "overlap_and_order": "pass", "duration": "pass"}, "status": "pass"}
+{"period_id": "P04", "file": "P04.json", "clips": 3, "checks": {"schema": "pass", "subtitle_length_and_source": "pass", "chapter_diversity": "pass", "sensitive_and_placeholder": "pass", "sentence_boundaries": "pass", "overlap_and_order": "pass", "duration": "pass"}, "status": "pass"}
+{"period_id": "P05", "file": "P05.json", "clips": 3, "checks": {"schema": "pass", "subtitle_length_and_source": "pass", "chapter_diversity": "pass", "sensitive_and_placeholder": "pass", "sentence_boundaries": "pass", "overlap_and_order": "pass", "duration": "pass"}, "status": "pass"}
+exit_code=0
+
+## 2. pytest
+........................................                                 [100%]
+40 passed in 0.67s
+exit_code=0
+
+## 3. validate_run.py (per-period per-check)
+{
+  "periods": [
+    {
+      "period_id": "P01",
+      "clips": 3,
+      "chapters": [
+        "ch01",
+        "ch02",
+        "ch03"
+      ],
+      "longest_subtitle": 16,
+      "durations": [
+        48,
+        45,
+        41
+      ],
+      "checks": {
+        "schema": "pass",
+        "subtitle_length_and_source": "pass",
+        "chapter_diversity": "pass",
+        "sensitive_and_placeholder": "pass",
+        "sentence_boundaries": "pass",
+        "overlap_and_order": "pass",
+        "duration": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "period_id": "P02",
+      "clips": 3,
+      "chapters": [
+        "ch01",
+        "ch02",
+        "ch03"
+      ],
+      "longest_subtitle": 16,
+      "durations": [
+        41,
+        40,
+        37
+      ],
+      "checks": {
+        "schema": "pass",
+        "subtitle_length_and_source": "pass",
+        "chapter_diversity": "pass",
+        "sensitive_and_placeholder": "pass",
+        "sentence_boundaries": "pass",
+        "overlap_and_order": "pass",
+        "duration": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "period_id": "P03",
+      "clips": 3,
+      "chapters": [
+        "ch01",
+        "ch02",
+        "ch03"
+      ],
+      "longest_subtitle": 16,
+      "durations": [
+        35,
+        37,
+        36
+      ],
+      "checks": {
+        "schema": "pass",
+        "subtitle_length_and_source": "pass",
+        "chapter_diversity": "pass",
+        "sensitive_and_placeholder": "pass",
+        "sentence_boundaries": "pass",
+        "overlap_and_order": "pass",
+        "duration": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "period_id": "P04",
+      "clips": 3,
+      "chapters": [
+        "ch01",
+        "ch02",
+        "ch03"
+      ],
+      "longest_subtitle": 16,
+      "durations": [
+        35,
+        39,
+        34
+      ],
+      "checks": {
+        "schema": "pass",
+        "subtitle_length_and_source": "pass",
+        "chapter_diversity": "pass",
+        "sensitive_and_placeholder": "pass",
+        "sentence_boundaries": "pass",
+        "overlap_and_order": "pass",
+        "duration": "pass"
+      },
+      "status": "pass"
+    },
+    {
+      "period_id": "P05",
+      "clips": 3,
+      "chapters": [
+        "ch01",
+        "ch02",
+        "ch03"
+      ],
+      "longest_subtitle": 16,
+      "durations": [
+        37,
+        36,
+        37
+      ],
+      "checks": {
+        "schema": "pass",
+        "subtitle_length_and_source": "pass",
+        "chapter_diversity": "pass",
+        "sensitive_and_placeholder": "pass",
+        "sentence_boundaries": "pass",
+        "overlap_and_order": "pass",
+        "duration": "pass"
+      },
+      "status": "pass"
+    }
+  ],
+  "failed": 0
+}
+exit_code=0
+
+## 4. negative_control.py (deliberate violations)
+{
+  "cases": [
+    {
+      "case": "duration_31_to_90",
+      "expected_check": "schema",
+      "caught": true,
+      "violations": 1
+    },
+    {
+      "case": "title_21_chars",
+      "expected_check": "schema",
+      "caught": true,
+      "violations": 1
+    },
+    {
+      "case": "hook_19_chars",
+      "expected_check": "schema",
+      "caught": true,
+      "violations": 1
+    },
+    {
+      "case": "cover_13_chars",
+      "expected_check": "schema",
+      "caught": true,
+      "violations": 1
+    },
+    {
+      "case": "why_31_chars",
+      "expected_check": "schema",
+      "caught": true,
+      "violations": 1
+    },
+    {
+      "case": "subtitle_17_chars",
+      "expected_check": "schema",
+      "caught": true,
+      "violations": 1
+    },
+    {
+      "case": "subtitle_rewritten",
+      "expected_check": "subtitle_length_and_source",
+      "caught": true,
+      "violations": 1
+    },
+    {
+      "case": "subtitle_over_limit",
+      "expected_check": "subtitle_length_and_source",
+      "caught": true,
+      "violations": 2
+    },
+    {
+      "case": "single_chapter",
+      "expected_check": "chapter_diversity",
+      "caught": true,
+      "violations": 1
+    },
+    {
+      "case": "clip_starts_mid_sentence",
+      "expected_check": "sentence_boundaries",
+      "caught": true,
+      "violations": 2
+    },
+    {
+      "case": "range_covers_sensitive_seq",
+      "expected_check": "sensitive_and_placeholder",
+      "caught": true,
+      "violations": 3
+    },
+    {
+      "case": "range_covers_placeholder_seq",
+      "expected_check": "sensitive_and_placeholder",
+      "caught": true,
+      "violations": 2
+    },
+    {
+      "case": "duplicate_clip_range",
+      "expected_check": "overlap_and_order",
+      "caught": true,
+      "violations": 2
+    },
+    {
+      "case": "overlapping_ranges",
+      "expected_check": "overlap_and_order",
+      "caught": true,
+      "violations": 2
+    }
+  ],
+  "all_caught": true
+}
+exit_code=0
+
+## 5. evidence png
+{
+  "periods": [
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05"
+  ],
+  "durations": [
+    [
+      48,
+      45,
+      41
+    ],
+    [
+      41,
+      40,
+      37
+    ],
+    [
+      35,
+      37,
+      36
+    ],
+    [
+      35,
+      39,
+      34
+    ],
+    [
+      37,
+      36,
+      37
+    ]
+  ],
+  "chapter_counts": [
+    3,
+    3,
+    3,
+    3,
+    3
+  ],
+  "longest_subtitle": [
+    16,
+    16,
+    16,
+    16,
+    16
+  ],
+  "png": "evidence/clips_evidence.png",
+  "magic": "89504e470d0a1a0a",
+  "width": 1760,
+  "height": 672,
+  "bytes": 52293
+}
+exit_code=0
+
+## 6. png header
+magic=89504e470d0a1a0a
+size_bytes=52293
+width=1760 height=672
+md5=52AFD6FF3EECB539599326B6EE038F67

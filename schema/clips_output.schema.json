@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/liaoyuqing/clawhunt-2319-clip-prompt/schema/clips_output.schema.json",
+  "title": "ip.clips.v1 output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "period_id",
+    "prompt_version",
+    "clips",
+    "review_status",
+    "generated_by"
+  ],
+  "properties": {
+    "period_id": {
+      "type": "string",
+      "pattern": "^P[0-9]{2}$"
+    },
+    "prompt_version": {
+      "const": "ip.clips.v1"
+    },
+    "generated_by": {
+      "const": "ip.clips.v1"
+    },
+    "review_status": {
+      "enum": [
+        "draft_l1"
+      ]
+    },
+    "clips": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/clip"
+      }
+    }
+  },
+  "$defs": {
+    "clip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clip_id",
+        "title",
+        "hook",
+        "chapter_id",
+        "start_seq",
+        "end_seq",
+        "target_duration_s",
+        "subtitle_lines",
+        "cover_text",
+        "why"
+      ],
+      "properties": {
+        "clip_id": {
+          "type": "string",
+          "pattern": "^P[0-9]{2}-C[1-9]$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "hook": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 18
+        },
+        "chapter_id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16
+        },
+        "start_seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "target_duration_s": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 60
+        },
+        "subtitle_lines": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16
+          }
+        },
+        "cover_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        }
+      }
+    }
+  }
+}
