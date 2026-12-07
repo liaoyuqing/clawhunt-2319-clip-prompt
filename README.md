@@ -73,7 +73,7 @@ python -m clip_prompt.cli validate --input samples/transcripts/P01.json --payloa
 python scripts/validate_inputs.py     # 5 期转写稿符合输入 schema，exit 0
 python scripts/validate_run.py        # 5 期 × 7 项输出检查，全部 pass 时 exit 0
 python scripts/negative_control.py    # 13 个破坏用例全部被捕获时 exit 0
-python -m pytest -q                   # 40 passed
+python -m pytest -q                   # 55 passed（含 tests/test_inputs.py 的输入侧自洽用例）
 python scripts/make_report_assets.py  # 生成 evidence/clips_evidence.png
 ```
 
@@ -83,6 +83,8 @@ python scripts/make_report_assets.py  # 生成 evidence/clips_evidence.png
 
 `scripts/validate_run.py` 只校验输出。为了不让「输入侧」成为盲区，另加一条检查：5 期转写稿本身也必须是
 `schema/clips_input.schema.json` 的合法实例（四个必填键、`scopes` 数组、`utterances[].seq` 为正整数等）。
+同一个脚本还查**诱饵自洽性**：`sensitive_marks` 的每个 seq 必须真有对应 utterance（否则该区间什么也没保护，
+而输出侧检查依然全绿），`forbidden_placeholders` 的每个占位符必须在正文里真的出现过。
 
 ```bash
 python scripts/validate_inputs.py   # 5 期输入全部合法时 exit 0

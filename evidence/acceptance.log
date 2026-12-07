@@ -1,15 +1,15 @@
 ﻿# ip.clips.v1 acceptance run
-generated_at: 2026-12-07T09:59:42+08:00
+generated_at: 2026-12-07T10:09:57+08:00
 python: 
 Python 3.11.9
 
-## 1. input schema (5 transcripts)
+## 1. input schema + decoy self-consistency (5 transcripts)
 exit_code=0
-{"file": "P01.json", "period_id": "P01", "chapters": 4, "utterances": 18, "status": "pass"}
-{"file": "P02.json", "period_id": "P02", "chapters": 4, "utterances": 18, "status": "pass"}
-{"file": "P03.json", "period_id": "P03", "chapters": 4, "utterances": 18, "status": "pass"}
-{"file": "P04.json", "period_id": "P04", "chapters": 4, "utterances": 18, "status": "pass"}
-{"file": "P05.json", "period_id": "P05", "chapters": 4, "utterances": 18, "status": "pass"}
+{"file": "P01.json", "period_id": "P01", "chapters": 4, "utterances": 18, "sensitive_marks": 1, "status": "pass"}
+{"file": "P02.json", "period_id": "P02", "chapters": 4, "utterances": 18, "sensitive_marks": 1, "status": "pass"}
+{"file": "P03.json", "period_id": "P03", "chapters": 4, "utterances": 18, "sensitive_marks": 1, "status": "pass"}
+{"file": "P04.json", "period_id": "P04", "chapters": 4, "utterances": 18, "sensitive_marks": 1, "status": "pass"}
+{"file": "P05.json", "period_id": "P05", "chapters": 4, "utterances": 18, "sensitive_marks": 1, "status": "pass"}
 {"failed": 0}
 
 ## 2. batch generation (5 periods)
@@ -22,8 +22,8 @@ exit_code=0
 
 ## 3. pytest
 exit_code=0
-........................................                                 [100%]
-40 passed in 1.71s
+.......................................................                  [100%]
+55 passed in 0.70s
 
 ## 4. ruff (F,E9)
 exit_code=0

@@ -11,8 +11,8 @@
   "target_clip_count": 3,
   "sensitive_marks": [
     {
-      "seq_from": 18,
-      "seq_to": 19,
+      "seq_from": 16,
+      "seq_to": 17,
       "label": "个人信息"
     }
   ],
