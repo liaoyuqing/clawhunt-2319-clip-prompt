@@ -1,0 +1,7 @@
+# selected_quotes rework check (rework 1)
+
+{"period": "P01", "quotes_covered": [true, true], "quote_clip_start": [1, 11], "checks_after_quotes": "pass", "sensitive_quote_covered": false, "sensitive_quote_reason": "quote sits in a sensitive range", "unchanged_without_field": true, "unchanged_with_empty": true, "chapters": ["ch01", "ch02", "ch03"]}
+{"period": "P02", "quotes_covered": [true, true], "quote_clip_start": [1, 11], "checks_after_quotes": "pass", "sensitive_quote_covered": false, "sensitive_quote_reason": "quote sits in a sensitive range", "unchanged_without_field": true, "unchanged_with_empty": true, "chapters": ["ch01", "ch02", "ch03"]}
+{"period": "P03", "quotes_covered": [true, true], "quote_clip_start": [1, 11], "checks_after_quotes": "pass", "sensitive_quote_covered": false, "sensitive_quote_reason": "quote sits in a sensitive range", "unchanged_without_field": true, "unchanged_with_empty": true, "chapters": ["ch01", "ch02", "ch03"]}
+{"period": "P04", "quotes_covered": [true, true], "quote_clip_start": [1, 11], "checks_after_quotes": "pass", "sensitive_quote_covered": false, "sensitive_quote_reason": "quote sits in a sensitive range", "unchanged_without_field": true, "unchanged_with_empty": true, "chapters": ["ch01", "ch02", "ch03"]}
+{"period": "P05", "quotes_covered": [true, true], "quote_clip_start": [1, 11], "checks_after_quotes": "pass", "sensitive_quote_covered": false, "sensitive_quote_reason": "quote sits in a sensitive range", "unchanged_without_field": true, "unchanged_with_empty": true, "chapters": ["ch01", "ch02", "ch03"]}

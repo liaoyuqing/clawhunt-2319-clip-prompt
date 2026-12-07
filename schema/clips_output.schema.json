@@ -22,6 +22,42 @@
     "generated_by": {
       "const": "ip.clips.v1"
     },
+    "quote_coverage": {
+      "description": "Per selected_quotes entry: whether a clip covers it and why not.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "text",
+          "covered"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "covered": {
+            "type": "boolean"
+          },
+          "clip_start_seq": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      }
+    },
     "review_status": {
       "enum": [
         "draft_l1"

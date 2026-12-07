@@ -6,6 +6,11 @@ placeholder-free ranges of 30-60 seconds, spread over at least two chapters,
 and write subtitles that are contiguous substrings of the transcript.
 
 No randomness, no clock, no network: identical input yields identical output.
+
+Optional input ``selected_quotes`` (human-picked quotes, each ``{seq, text}``)
+is a *soft* preference: a candidate that covers a quote outranks one that does
+not, but quotes inside sensitive marks or placeholders are never covered, and a
+quote that cannot be covered without breaking a hard rule is reported instead.
 """
 from __future__ import annotations
 
@@ -23,6 +28,8 @@ from .textops import (
 CHARS_PER_SECOND = 4.2
 MIN_CHARS = int(30 * CHARS_PER_SECOND)
 MAX_CHARS = int(60 * CHARS_PER_SECOND)
+# A candidate that covers a human-picked quote outranks one that does not.
+QUOTE_BONUS = 100.0
 
 
 class GenerationError(RuntimeError):
@@ -38,7 +45,7 @@ class Sentence:
     text: str
 
 
-@dataclass(frozen=True)
+@dataclass
 class Candidate:
     chapter_id: str
     chapter_title: str
@@ -46,6 +53,7 @@ class Candidate:
     end_seq: int
     text: str
     score: float
+    quoted: tuple[int, ...] = ()
 
 
 def _scopes_allow_clips(scopes) -> bool:
@@ -92,6 +100,25 @@ def _sentences(chapters) -> list[Sentence]:
                 text=text,
             ))
     return sentences
+
+
+def _normalize_quotes(transcript: dict, blocked: set[int]) -> list[dict]:
+    """Return the selected quotes, flagging ones that can never be covered."""
+    usable: list[dict] = []
+    for raw in transcript.get("selected_quotes") or []:
+        seq = int(raw["seq"])
+        text = str(raw.get("text", "")).strip()
+        if not text:
+            continue
+        entry = {"seq": seq, "text": text, "label": str(raw.get("label", "") or ""), "coverable": True}
+        if seq in blocked:
+            entry["coverable"] = False
+            entry["reason"] = "quote sits in a sensitive range"
+        elif contains_placeholder(text):
+            entry["coverable"] = False
+            entry["reason"] = "quote contains a desensitization placeholder"
+        usable.append(entry)
+    return usable
 
 
 def _seed_positions(utterances) -> tuple[dict[int, str], dict[int, str]]:
@@ -152,11 +179,25 @@ def _collect_candidates(transcript: dict) -> list[Candidate]:
                 ))
     if not candidates:
         raise GenerationError("no valid 30-60s sentence-aligned range without sensitive marks")
+    _mark_quote_coverage(candidates, _normalize_quotes(transcript, blocked))
     return candidates
 
 
-def _choose(candidates: list[Candidate], target: int) -> list[Candidate]:
-    """Greedy pick: first pass one clip per chapter, then leftovers."""
+def _mark_quote_coverage(candidates: list[Candidate], quotes: list[dict]) -> None:
+    """Promote candidates that cover a human-picked quote (soft preference)."""
+    for candidate in candidates:
+        covered = [
+            quote for quote in quotes
+            if quote["coverable"] and candidate.start_seq <= quote["seq"] <= candidate.end_seq
+        ]
+        candidate.quoted = tuple(quote["seq"] for quote in covered)
+        if covered:
+            candidate.score = round(candidate.score + QUOTE_BONUS, 4)
+
+
+def _choose(candidates: list[Candidate], target: int, quotes: list[dict] | None = None) -> list[Candidate]:
+    """Greedy pick: human-picked quotes first, then one clip per chapter, then leftovers."""
+    quotes = [quote for quote in (quotes or []) if quote["coverable"]]
     ordered = sorted(candidates, key=lambda c: (-c.score, c.start_seq, c.chapter_id))
     chosen: list[Candidate] = []
 
@@ -166,7 +207,24 @@ def _choose(candidates: list[Candidate], target: int) -> list[Candidate]:
                 return True
         return False
 
-    used_chapters: set[str] = set()
+    # Pass 0: a human-picked quote wins over every other rule of thumb, but not
+    # over the hard rules (overlap, chapter cap, sensitive/placeholder filters).
+    picked_seqs: set[int] = set()
+    for quote in quotes:
+        if len(chosen) >= target or quote["seq"] in picked_seqs:
+            continue
+        for candidate in ordered:
+            if candidate in chosen or overlaps(candidate):
+                continue
+            if not candidate.start_seq <= quote["seq"] <= candidate.end_seq:
+                continue
+            if sum(1 for item in chosen if item.chapter_id == candidate.chapter_id) >= 2:
+                continue
+            chosen.append(candidate)
+            picked_seqs.add(quote["seq"])
+            break
+
+    used_chapters: set[str] = {item.chapter_id for item in chosen}
     for candidate in ordered:
         if len(chosen) >= target:
             break
@@ -195,6 +253,25 @@ def _choose(candidates: list[Candidate], target: int) -> list[Candidate]:
     return sorted(chosen, key=lambda c: c.start_seq)
 
 
+def _quote_coverage(quotes: list[dict], chosen: list[Candidate]) -> list[dict]:
+    """Report, per selected quote, which clip covers it (auditable in the draft)."""
+    report: list[dict] = []
+    for quote in quotes:
+        covering = [c for c in chosen if c.start_seq <= quote["seq"] <= c.end_seq]
+        entry = {
+            "seq": quote["seq"],
+            "text": quote["text"],
+            "covered": bool(covering),
+            "clip_start_seq": covering[0].start_seq if covering else None,
+        }
+        if not quote["coverable"]:
+            entry["reason"] = quote["reason"]
+        elif not covering:
+            entry["reason"] = "no non-overlapping 30-60s range can cover this quote"
+        report.append(entry)
+    return report
+
+
 def build_payload(transcript: dict) -> dict:
     """Generate one period payload with {`clips`} per the ip.clips.v1 contract."""
     scopes = transcript.get("project", {}).get("scopes", [])
@@ -202,8 +279,9 @@ def build_payload(transcript: dict) -> dict:
         raise GenerationError("project scopes do not include clips")
     target = int(transcript.get("target_clip_count", 3) or 3)
     target = max(1, min(3, target))
+    quotes = _normalize_quotes(transcript, _sensitive_seqs(transcript.get("sensitive_marks")))
     candidates = _collect_candidates(transcript)
-    chosen = _choose(candidates, target)
+    chosen = _choose(candidates, target, quotes)
     clips = []
     for index, candidate in enumerate(chosen, start=1):
         copy = clip_copy(candidate.text, candidate.chapter_title)
@@ -225,5 +303,6 @@ def build_payload(transcript: dict) -> dict:
         "clips": clips,
         "review_status": "draft_l1",
         "generated_by": "ip.clips.v1",
+        "quote_coverage": _quote_coverage(quotes, chosen),
     }
 

@@ -83,5 +83,6 @@
     }
   ],
   "review_status": "draft_l1",
-  "generated_by": "ip.clips.v1"
+  "generated_by": "ip.clips.v1",
+  "quote_coverage": []
 }

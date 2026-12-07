@@ -29,6 +29,9 @@
 - `forbidden_placeholders[]`：脱敏占位符字面量列表，如 `["[姓名A]", "[公司B]" ]`；
   另外形如 `[任意内容]` 的方括号占位符一律视为未脱敏干净，命中即排除。
 - `target_clip_count`：默认 3。
+- `selected_quotes[]`（**可选**）：人工已挑选的金句，形如 `{ "seq": 7, "text": "……", "label": "结论" }`，
+  `seq` 是该句所在的 utterance 序号，`text` 为金句原文（必须能在该 `seq` 的文本中找到）。
+  给了金句时，切片**优先覆盖**这些句子（见第 4 节第 0 条）；不给或给空数组时行为与不带该字段完全一致。
 
 ## 3. 硬规则（违反任意一条即整份输出作废，由调用代码自动校验）
 
@@ -55,6 +58,12 @@
 
 ## 4. 选段与文案策略
 
+0. **金句优先（`selected_quotes` 非空时）**：先把每条金句所在的整句作为锚点，为它挑一个包含该句、
+   且满足 R1–R8 的切片。金句优先于第 1 条的「数字/反常识」打分，但**不优先于硬规则**：
+   金句若落在 `sensitive_marks` 内或含脱敏占位符，一律不覆盖，并在 `quote_coverage[].reason` 里写明原因；
+   若该金句所在章节已被占满、或任何 30–60 秒的整句区间都覆盖不到它（例如它前后都是敏感段），
+   同样如实记 `covered: false` 并给出原因，不得为了覆盖金句而缩短时长、截断句子或选入敏感段。
+   输出里用 `quote_coverage[]` 逐条回报 `{seq, text, covered, clip_start_seq, reason}`，便于复核时对账。
 1. **先扫章节，再定锚点**：优先选择有具体数字、反常识结论、可执行动作的段落；开场客套、
    纯感谢、纯流程播报不作为切片主体。
 2. **钩子先行**：`hook` 是开头 3 秒的口播/字幕，用提问、反差或结论前置，18 字内说完，
@@ -64,6 +73,8 @@
 5. **理由可审计**：`why` 写清「为什么选这段」，用章节 + 内容类型 + 规则要点，30 字内，不写空话。
 6. **章节轮转**：3 条切片按章节轮流取，优先覆盖 3 个不同章节；素材不足时允许 2 个章节，
    但同一章节最多 2 条。
+7. **金句对账**：给了 `selected_quotes` 时，`quote_coverage` 的条数必须与输入金句条数一致；
+   任何 `covered: false` 都要带 `reason`，复核人据此判断是数据问题还是策略问题。
 
 ## 5. 输出格式
 
@@ -88,12 +99,18 @@
     }
   ],
   "review_status": "draft_l1",
-  "generated_by": "ip.clips.v1"
+  "generated_by": "ip.clips.v1",
+  "quote_coverage": [
+    { "seq": 7, "text": "……", "covered": true, "clip_start_seq": 3 },
+    { "seq": 16, "text": "……", "covered": false, "clip_start_seq": null,
+      "reason": "quote sits in a sensitive range" }
+  ]
 }
 ```
 
 `clip_id` 规则：`{period_id}-C{序号}`，序号从 1 开始。
 `start_seq` / `end_seq` 必须能在输入的 `utterances[].seq` 中找到。
+`quote_coverage` 在未给 `selected_quotes` 时为 `[]`；给了则逐条回报，条数与输入一致（见第 4 节第 0、7 条）。
 
 ## 6. 两条虚构 few-shot（全部为编造样例，不含真实人物与企业信息）
 
@@ -161,10 +178,13 @@ ch03 建议｜seq 9-12：嘉宾给出三步落地清单。
 - [ ] `target_duration_s` ∈ [30, 60]；
 - [ ] `title`/`hook`/`cover_text`/`why` 长度合规；
 - [ ] 区间互不重叠并按 `start_seq` 升序；
-- [ ] 输出仅为一个 JSON 对象，`prompt_version` 为 `ip.clips.v1`。
+- [ ] 输出仅为一个 JSON 对象，`prompt_version` 为 `ip.clips.v1`；
+- [ ] 给了 `selected_quotes` 时，`quote_coverage` 条数与之相等，每条 `covered: false` 都带 `reason`。
 
 ## 8. 版本记录
 
 | 版本 | 变更 |
 | --- | --- |
 | ip.clips.v1 | 首版：3 条切片、8 条硬规则、2 条虚构 few-shot、与 JSON Schema 对齐 |
+| ip.clips.v1（返修 1） | 补入可选的 `selected_quotes` 输入（输入 schema、第 2 节输入结构、第 4 节选段策略「金句优先」、
+输出 `quote_coverage` 对账、第 7 节自检项）；金句只做软优先，敏感/占位符/时长/句子边界等硬规则不因金句让步。 |

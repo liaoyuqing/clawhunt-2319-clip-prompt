@@ -1,9 +1,19 @@
-﻿# ip.clips.v1 acceptance run
-generated_at: 2026-12-07T10:09:57+08:00
+﻿# ip.clips.v1 acceptance run (rework 1: selected_quotes)
+generated_at: 2026-12-08T00:34:11+08:00
 python: 
 Python 3.11.9
 
-## 1. input schema + decoy self-consistency (5 transcripts)
+## 1. selected_quotes coverage check (rework 1)
+exit_code=0
+# selected_quotes rework check (rework 1)
+
+{"period": "P01", "quotes_covered": [true, true], "quote_clip_start": [1, 11], "checks_after_quotes": "pass", "sensitive_quote_covered": false, "sensitive_quote_reason": "quote sits in a sensitive range", "unchanged_without_field": true, "unchanged_with_empty": true, "chapters": ["ch01", "ch02", "ch03"]}
+{"period": "P02", "quotes_covered": [true, true], "quote_clip_start": [1, 11], "checks_after_quotes": "pass", "sensitive_quote_covered": false, "sensitive_quote_reason": "quote sits in a sensitive range", "unchanged_without_field": true, "unchanged_with_empty": true, "chapters": ["ch01", "ch02", "ch03"]}
+{"period": "P03", "quotes_covered": [true, true], "quote_clip_start": [1, 11], "checks_after_quotes": "pass", "sensitive_quote_covered": false, "sensitive_quote_reason": "quote sits in a sensitive range", "unchanged_without_field": true, "unchanged_with_empty": true, "chapters": ["ch01", "ch02", "ch03"]}
+{"period": "P04", "quotes_covered": [true, true], "quote_clip_start": [1, 11], "checks_after_quotes": "pass", "sensitive_quote_covered": false, "sensitive_quote_reason": "quote sits in a sensitive range", "unchanged_without_field": true, "unchanged_with_empty": true, "chapters": ["ch01", "ch02", "ch03"]}
+{"period": "P05", "quotes_covered": [true, true], "quote_clip_start": [1, 11], "checks_after_quotes": "pass", "sensitive_quote_covered": false, "sensitive_quote_reason": "quote sits in a sensitive range", "unchanged_without_field": true, "unchanged_with_empty": true, "chapters": ["ch01", "ch02", "ch03"]}
+
+## 2. input schema + decoy self-consistency (5 transcripts)
 exit_code=0
 {"file": "P01.json", "period_id": "P01", "chapters": 4, "utterances": 18, "sensitive_marks": 1, "status": "pass"}
 {"file": "P02.json", "period_id": "P02", "chapters": 4, "utterances": 18, "sensitive_marks": 1, "status": "pass"}
@@ -12,7 +22,7 @@ exit_code=0
 {"file": "P05.json", "period_id": "P05", "chapters": 4, "utterances": 18, "sensitive_marks": 1, "status": "pass"}
 {"failed": 0}
 
-## 2. batch generation (5 periods)
+## 3. batch generation (5 periods)
 exit_code=0
 {"period_id": "P01", "file": "P01.json", "clips": 3, "checks": {"schema": "pass", "subtitle_length_and_source": "pass", "chapter_diversity": "pass", "sensitive_and_placeholder": "pass", "sentence_boundaries": "pass", "overlap_and_order": "pass", "duration": "pass"}, "status": "pass"}
 {"period_id": "P02", "file": "P02.json", "clips": 3, "checks": {"schema": "pass", "subtitle_length_and_source": "pass", "chapter_diversity": "pass", "sensitive_and_placeholder": "pass", "sentence_boundaries": "pass", "overlap_and_order": "pass", "duration": "pass"}, "status": "pass"}
@@ -20,16 +30,16 @@ exit_code=0
 {"period_id": "P04", "file": "P04.json", "clips": 3, "checks": {"schema": "pass", "subtitle_length_and_source": "pass", "chapter_diversity": "pass", "sensitive_and_placeholder": "pass", "sentence_boundaries": "pass", "overlap_and_order": "pass", "duration": "pass"}, "status": "pass"}
 {"period_id": "P05", "file": "P05.json", "clips": 3, "checks": {"schema": "pass", "subtitle_length_and_source": "pass", "chapter_diversity": "pass", "sensitive_and_placeholder": "pass", "sentence_boundaries": "pass", "overlap_and_order": "pass", "duration": "pass"}, "status": "pass"}
 
-## 3. pytest
+## 4. pytest
 exit_code=0
-.......................................................                  [100%]
-55 passed in 0.70s
+......................................................................   [100%]
+70 passed in 0.32s
 
-## 4. ruff (F,E9)
+## 5. ruff (F,E9)
 exit_code=0
 All checks passed!
 
-## 5. validate_run.py (per-period per-check)
+## 6. validate_run.py (per-period per-check)
 exit_code=0
 {
   "periods": [
@@ -162,7 +172,7 @@ exit_code=0
   "failed": 0
 }
 
-## 6. negative_control.py (deliberate violations)
+## 7. negative_control.py (deliberate violations)
 exit_code=0
 {
   "cases": [
@@ -254,7 +264,7 @@ exit_code=0
   "all_caught": true
 }
 
-## 7. evidence png
+## 8. evidence png
 exit_code=0
     16,
     16,
@@ -266,6 +276,6 @@ exit_code=0
   "magic": "89504e470d0a1a0a",
   "width": 1760,
   "height": 672,
-  "bytes": 52293
+  "bytes": 59422
 }
-magic=89504e470d0a1a0a size_bytes=52293 md5=52AFD6FF3EECB539599326B6EE038F67 width=1760 height=672
+magic=89504e470d0a1a0a size_bytes=59422 md5=3405EAA148E71B2C7B0910C60890AF00 width=1760 height=672
