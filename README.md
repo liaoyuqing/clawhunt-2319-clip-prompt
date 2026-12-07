@@ -13,7 +13,7 @@
 | `src/clip_prompt/` | 调用代码：provider 切换、确定性 stub 生成器、校验器、脱敏入口、复核队列 |
 | `samples/transcripts/P01..P05.json` | 5 期虚构脱敏转写稿（含敏感标记与占位符段落） |
 | `samples/outputs/P01..P05.json` | 5 期**真实运行**生成的 `clips[]` 结果 |
-| `tests/` | 40 条单元测试 |
+| `tests/` | 55 条单元测试 |
 | `scripts/validate_run.py` | 验收校验：Schema、字幕长度与原文子串、章节多样性等 7 项 |
 | `scripts/negative_control.py` | 反证：故意破坏每条规则，确认校验器会报错 |
 | `scripts/make_report_assets.py` | 生成 `evidence/clips_evidence.png`（真实 PNG） |
