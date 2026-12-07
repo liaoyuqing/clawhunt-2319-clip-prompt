@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .extract_fields import clip_copy, pick_cover, pick_hook, pick_title
+from .extract_fields import clip_copy
 from .textops import (
     char_count,
     contains_digit,
@@ -178,8 +178,6 @@ def _choose(candidates: list[Candidate], target: int) -> list[Candidate]:
         used_chapters.add(candidate.chapter_id)
 
     if len(chosen) < target:
-        from collections import Counter
-
         for candidate in ordered:
             if len(chosen) >= target:
                 break

@@ -69,7 +69,7 @@ def cmd_batch(args: argparse.Namespace) -> int:
         transcript = _read(path)
         try:
             payload, checks = generate_one(transcript)
-        except (ProviderError, Exception) as exc:  # noqa: BLE001 - batch reports each file
+        except Exception as exc:  # noqa: BLE001 - batch reports each file and keeps going
             failures += 1
             print(json.dumps({"period_id": path.stem, "status": "error", "error": str(exc)}, ensure_ascii=False))
             continue
