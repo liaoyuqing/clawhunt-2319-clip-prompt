@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 from .desensitize import StubDesensitizer
-from .providers import ProviderError, get_provider
+from .providers import get_provider
 from .review_queue import enqueue_for_review
 from .validators import run_all
 

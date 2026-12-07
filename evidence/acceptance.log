@@ -1,7 +1,7 @@
 ﻿# ip.clips.v1 acceptance run
-generated_at: 2026-12-07T09:47:41+08:00
+generated_at: 2026-12-07T09:52:21+08:00
 python: Python 3.11.9
-node: v26.13.1
+workdir: repository root (E:/.../clawhunt-2319-clip-prompt)
 
 ## 1. batch generation (5 periods)
 {"period_id": "P01", "file": "P01.json", "clips": 3, "checks": {"schema": "pass", "subtitle_length_and_source": "pass", "chapter_diversity": "pass", "sensitive_and_placeholder": "pass", "sentence_boundaries": "pass", "overlap_and_order": "pass", "duration": "pass"}, "status": "pass"}
@@ -13,10 +13,14 @@ exit_code=0
 
 ## 2. pytest
 ........................................                                 [100%]
-40 passed in 0.67s
+40 passed in 1.70s
 exit_code=0
 
-## 3. validate_run.py (per-period per-check)
+## 3. ruff (F,E9)
+All checks passed!
+exit_code=0
+
+## 4. validate_run.py (per-period per-check)
 {
   "periods": [
     {
@@ -149,7 +153,7 @@ exit_code=0
 }
 exit_code=0
 
-## 4. negative_control.py (deliberate violations)
+## 5. negative_control.py (deliberate violations)
 {
   "cases": [
     {
@@ -241,50 +245,7 @@ exit_code=0
 }
 exit_code=0
 
-## 5. evidence png
-{
-  "periods": [
-    "P01",
-    "P02",
-    "P03",
-    "P04",
-    "P05"
-  ],
-  "durations": [
-    [
-      48,
-      45,
-      41
-    ],
-    [
-      41,
-      40,
-      37
-    ],
-    [
-      35,
-      37,
-      36
-    ],
-    [
-      35,
-      39,
-      34
-    ],
-    [
-      37,
-      36,
-      37
-    ]
-  ],
-  "chapter_counts": [
-    3,
-    3,
-    3,
-    3,
-    3
-  ],
-  "longest_subtitle": [
+## 6. evidence png
     16,
     16,
     16,
@@ -298,9 +259,6 @@ exit_code=0
   "bytes": 52293
 }
 exit_code=0
-
-## 6. png header
 magic=89504e470d0a1a0a
 size_bytes=52293
-width=1760 height=672
 md5=52AFD6FF3EECB539599326B6EE038F67
