@@ -70,13 +70,25 @@ python -m clip_prompt.cli validate --input samples/transcripts/P01.json --payloa
 ## 验收自检
 
 ```bash
-python scripts/validate_run.py        # 5 期 × 7 项检查，全部 pass 时 exit 0
+python scripts/validate_inputs.py     # 5 期转写稿符合输入 schema，exit 0
+python scripts/validate_run.py        # 5 期 × 7 项输出检查，全部 pass 时 exit 0
 python scripts/negative_control.py    # 13 个破坏用例全部被捕获时 exit 0
 python -m pytest -q                   # 40 passed
 python scripts/make_report_assets.py  # 生成 evidence/clips_evidence.png
 ```
 
 真跑输出见 `evidence/`（含 exit code 与时间戳）。
+
+## 输入样例与输入 Schema 的互证
+
+`scripts/validate_run.py` 只校验输出。为了不让「输入侧」成为盲区，另加一条检查：5 期转写稿本身也必须是
+`schema/clips_input.schema.json` 的合法实例（四个必填键、`scopes` 数组、`utterances[].seq` 为正整数等）。
+
+```bash
+python scripts/validate_inputs.py   # 5 期输入全部合法时 exit 0
+```
+
+结果写入 `evidence/input_schema.log`。
 
 ## 已知缺口
 
@@ -86,4 +98,3 @@ python scripts/make_report_assets.py  # 生成 evidence/clips_evidence.png
 4. 时长按 4.2 字/秒折算，未使用真实语速或音频时长校准。
 5. 复核队列为本地 JSONL 桩，未对接平台队列接口。
 6. 仅支持中文为主的口播稿；中英混排按字符计长，未做分词。
-

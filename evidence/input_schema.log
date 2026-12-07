@@ -1,0 +1,12 @@
+﻿# ip.clips.v1 input schema check
+generated_at: 2026-12-07T09:59:05+08:00
+python: 
+Python 3.11.9
+
+{"file": "P01.json", "period_id": "P01", "chapters": 4, "utterances": 18, "status": "pass"}
+{"file": "P02.json", "period_id": "P02", "chapters": 4, "utterances": 18, "status": "pass"}
+{"file": "P03.json", "period_id": "P03", "chapters": 4, "utterances": 18, "status": "pass"}
+{"file": "P04.json", "period_id": "P04", "chapters": 4, "utterances": 18, "status": "pass"}
+{"file": "P05.json", "period_id": "P05", "chapters": 4, "utterances": 18, "status": "pass"}
+{"failed": 0}
+exit_code=0
